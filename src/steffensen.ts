@@ -20,7 +20,7 @@ mount({
       const e = Math.abs(p - p0);
       rows.push([i, p0, p1, p2, p, e]);
       p0 = p;
-      if (e < c.tol || den === 0) {
+      if (e < c.tol && Math.abs(g(p) - p) <= c.tol) {
         ok = true;
         break;
       }

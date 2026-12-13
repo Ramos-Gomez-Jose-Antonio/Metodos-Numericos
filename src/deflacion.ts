@@ -21,23 +21,40 @@ mount({
       );
     while (a.length > 1) {
       let x = seed,
-        i = 0;
+          i = 0,
+          convergio = false;
+
+      const escala = Math.max(...a.map(Math.abs));
+
       for (; i < c.max; i++) {
         const [v, d] = horner(a, x);
-        if (v === 0) break;
-        if (!d) {
+        if (v === 0) {
+          convergio = true;
+          break;
+        }
+        if (d === 0) {
           x += 0.1;
           continue;
         }
         const step = v / d;
         x -= step;
-        if (Math.abs(step) <= c.tol && Math.abs(horner(a, x)[0]) <= c.tol) {
+
+        const residuo = Math.abs(horner(a, x)[0]);
+
+        if (Math.abs(step) <= c.tol && residuo <= c.tol * escala) {
+          convergio = true;
           i++;
           break;
         }
       }
+
       const r = horner(a, x)[0];
-      if (!Number.isFinite(r) || Math.abs(r) > c.tol)
+
+      if (
+        !convergio ||
+        !Number.isFinite(r) ||
+        Math.abs(r) > c.tol * escala
+      )
         return {
           rows,
           points,
